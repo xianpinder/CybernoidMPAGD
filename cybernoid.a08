@@ -1,0 +1,40 @@
+
+EVENT SPRITETYPE8
+
+IF J = 255
+	EXIT
+ENDIF
+
+; Check if the spawner explosion is near us
+
+IF I < X
+	LET A = X
+	SUBTRACT I FROM A
+ELSE
+	LET A = I
+	SUBTRACT X FROM A
+ENDIF
+
+IF J < Y
+	LET B = Y
+	SUBTRACT J FROM B
+ELSE
+	LET B = J
+	SUBTRACT Y FROM B
+ENDIF
+
+IF A > 16
+	EXIT
+ENDIF
+
+IF B > 16
+	EXIT
+ENDIF
+
+LET DIRECTION = 255			; Used as flag to indicate exploding
+LET SETTINGA = 6			; Explode for 6 frames
+LET IMAGE = 16				; Set image to explosion
+LET FRAME = 0				; Make sure start at beginning of animation
+LET TYPE = 2				; Change to type 2 from its explosion animation
+
+

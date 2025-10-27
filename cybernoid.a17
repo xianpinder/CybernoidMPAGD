@@ -1,0 +1,7 @@
+EVENT LOSTGAME
+
+COLOUR 69			; Bright cyan on black
+AT 14 11
+PRINT "GAME OVER"
+DELAY 100
+

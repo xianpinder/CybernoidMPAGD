@@ -1,0 +1,22 @@
+
+EVENT MAINLOOP2
+
+; If H doesn't equal zero then the score or bonus
+; have been changed so we need to update the display
+IF H <> 0
+	LET H = 0
+	COLOUR 69	; Bright cyan
+	AT 1 8
+	SHOWSCORE
+	COLOUR 67	; Bright magenta
+	AT 2 8
+	SHOWBONUS
+ENDIF
+
+;COLOUR 71
+;AT 2 27
+;DISPLAY DOUBLEDIGITS S
+;IF S > 12
+;	AT 1 27
+;	PRINT "XX"
+;ENDIF

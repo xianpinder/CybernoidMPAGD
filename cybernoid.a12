@@ -1,0 +1,102 @@
+
+EVENT INTROMENU
+
+PAPER 8
+
+LET CONTROL = 0
+LET A = 0
+WHILE A <> 1
+    CLS
+
+	INK 14
+	AT 0 0
+	MESSAGE 0
+	AT 23 0
+	MESSAGE 0
+
+	LET B = 1
+	WHILE B < 23
+		AT B 0
+		PRINT "(("
+		AT B 30
+		PRINT "(("
+		ADD 1 TO B
+	ENDWHILE
+
+	AT 1 1
+	MESSAGE 1
+	AT 22 1
+	MESSAGE 1
+
+
+	PRINTMODE 1
+	INK 15
+	AT 3 6
+	PRINT "bcdef"
+	INK 14
+	AT 5 6
+	PRINT "ghijmnopqrstuvwxyz"
+	INK 6
+	AT 7 8
+	PRINT "kl"
+	PRINTMODE 0
+
+	;AT 5 8
+	;PRINT "THE FIGHTING MACHINE"
+	
+	INK 13 ; Bright Cyan
+
+	AT 10 8
+	PRINT "BY RAFFAEL CECCO"
+
+	INK 10 ; Bright Red
+	AT 19 3
+	PRINT "MPAGD PORT BY C.J.PINDER."
+	AT 20 4
+	PRINT "CYBERNOID @ 1988 HEWSON"
+
+	INK 12 ; Bright Green
+
+    AT 13 10
+    PRINT "1 START GAME"
+    AT 14 10
+    PRINT "2 DEFINE KEYS"
+    AT 15 10
+    PRINT "3 KEYBOARD"
+    AT 16 10
+    PRINT "4 JOYSTICK"
+    LET A = 0
+    WHILE A = 0
+        IF KEY OPTION1
+            LET A = 1				; START GAME
+        ENDIF
+        IF KEY OPTION3
+            LET CONTROL = 0
+        ENDIF
+        IF KEY OPTION4
+            LET CONTROL = 1
+        ENDIF
+        IF KEY OPTION2
+            CLS
+            AT 3 9
+            PRINT "PRESS KEY FOR:"
+            AT 6 12
+            WHILE KEY OPTION3
+            ENDWHILE
+            PRINT "UP "
+            DEFINEKEY UP
+            AT 8 12
+            PRINT "LEFT "
+            DEFINEKEY LEFT
+            AT 10 12
+            PRINT "RIGHT "
+            DEFINEKEY RIGHT
+            AT 12 12
+            PRINT "FIRE "
+            DEFINEKEY FIRE
+			LET A = 2
+        ENDIF
+    ENDWHILE
+ENDWHILE
+CLS
+

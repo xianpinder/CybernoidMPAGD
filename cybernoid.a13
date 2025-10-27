@@ -1,0 +1,36 @@
+EVENT GAMEINIT
+
+LET LIVES = 4					; Start the game with 4 lives
+LET RND = 123					; PRNG seed
+
+LET E = 0						; Entrance player came through
+LET H = 1						; Update HUD scores and bonus in main loop 2
+LET G = 0						; Temp vulnerability for player
+LET S = 1						; Number of sprites (always a player sprite)
+
+
+; DRAW THE HUD (code from minilopretro.com)
+;==========================================================
+LET C = 0			 			; use C for LINE counter
+REPEAT 4             			; HUD has 4 lines of graphics
+   AT C 0            			; move to the left edge of the current line
+   REPEAT 32         			; for each line there are 32 character squares
+      READ A         			; the first number we read is the COLOUR value, store it in A
+	  READ B         			; the second number we read is the CHR value, store it in B
+	  COLOUR A       			; set the COLOUR to A
+	  CHR B          			; display CHR B
+   ENDREPEAT         			; do this for each cell in the row
+   ADD 1 TO C     	 			; then increment C (to go to the next LINE)
+ENDREPEAT            			; and do it all again!
+
+COLOUR 70						; set text colour to bright yellow
+AT 2 3
+DISPLAY DOUBLEDIGITS LIVES		; display the new lives count
+
+
+;         LIVES                           SCORE                                                 BOMBS                                                 TIME 
+;       ##==============================##====================================================##====================================================##==============================================##
+DATA 71 35 69  42 69  42 69 42 69 42 71 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 69 42 71 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 69 42 71 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 71 35
+DATA 69 40 71 123 71 124 71 32 71 32 71 37 69 93 68 94 71 32 71 32 71 32 71 32 71 32 71 32 71 37 71 92 70 47 71 66 71 79 71 77 71 66 71 83 71 32 71 37 67 36  3 38 71 32 71 32 71 32 71 32 71 32 69 40
+DATA 69 40 71 125 71 126 71 32 71 32  7 37 68 95  4 96 71 32 71 32 71 32 71 32 71 32 71 32  7 37 70 33 06 34 71 48 71 48 67 45 03 44 71 48 71 48  7 37  3 39 66 41 71 32 71 32 71 32 71 32 71 32 69 40
+DATA 71 35 69  42 69  42 69 42 69 42  7 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 69 42  7 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 69 42  7 35  5 42 69 42 69 42 69 42 69 42 69 42 69 42 71 35

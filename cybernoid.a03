@@ -1,0 +1,271 @@
+; Spawner
+
+EVENT SPRITETYPE3
+
+; Volcano
+IF DIRECTION = 97
+    ; If there are less than 9 sprites on screen then
+    ; throw out some volcanic erruption
+    IF S < 9
+        SPAWN 4 13
+		SPAWNED
+			;MULTIPLY RND BY 75			; Pseudo random number in RND
+			LET DIRECTION = RND
+			DIVIDE DIRECTION BY 43		; DIRECTION now between 0 and 5
+			IF DIRECTION > 2
+				ADD 11 TO DIRECTION		; DIRECTION now in 0,1,2,14,15,16
+			ENDIF
+			MULTIPLY RND BY 75			; Pseudo random number in RND
+			LET A = RND
+			DIVIDE A BY 64				; A = 0-3
+			LET FRAME = A				; Select graphic to show
+			LET SETTINGA = 12			; Number of turns before gravity kicks in
+		ENDSPRITE
+    ENDIF
+
+    EXIT
+ENDIF
+
+
+; Fires spirals out at player
+IF DIRECTION = 98
+	LET C = 13							; default chance of firing approx 5%
+
+	IF IMAGE = 15						; if image is canon
+		ANIMATE VERYSLOW				; then animate
+		IF FRAME > 2					; if shutter isn't fully open
+		    EXIT						; then exit
+		ENDIF
+		LET C = 50						; otherwise 20% chance of firing
+	ENDIF
+
+    IF S < 9
+		;MULTIPLY RND BY 75
+		IF RND < C
+			IF IMAGE = 15
+				SPAWN 4 7
+			ELSE
+				IF IMAGE <> 11
+					ADD 8 TO Y
+				ENDIF
+				SUBTRACT 8 FROM X
+				SPAWN 4 12
+				UNDOSPRITEMOVE
+			ENDIF
+			SPAWNED
+				LET DIRECTION = 14
+				LET C = 0				; C keeps track of which quadrant position is in
+
+				; A = ABS(PlayerX - SpriteX) (deltaX)
+				IF V >= X
+					LET A = V
+					SUBTRACT X FROM A
+				ELSE
+					LET A = X
+					SUBTRACT V FROM A
+					LET C = 2
+				ENDIF
+			
+				IF W <= Y
+					LET B = Y
+					SUBTRACT W FROM B
+				ELSE
+					LET B = W
+					SUBTRACT Y FROM B
+					ADD 1 TO C
+				ENDIF
+
+				DIVIDE A BY 8
+				DIVIDE B BY 8
+				IF A = 0
+					LET DIRECTION = 0 ; North
+				ELSE
+					IF B = 0
+						LET DIRECTION = 4 ; East
+					ELSE
+						IF A = B
+							LET DIRECTION = 2 ; North-East
+						ELSE
+							IF A < B
+								LET DIRECTION = 1 ; NNE
+							ELSE
+								LET DIRECTION = 3 ; ENE
+							ENDIF
+						ENDIF
+					ENDIF
+				ENDIF
+
+				LET A = DIRECTION
+				IF C = 2
+					IF DIRECTION <> 0
+					LET DIRECTION = 16
+					SUBTRACT A FROM DIRECTION
+					ENDIF
+				ELSE
+					IF C = 1
+						LET DIRECTION = 8
+						SUBTRACT A FROM DIRECTION
+					ELSE
+						IF C = 3
+							ADD 8 TO DIRECTION
+						ENDIF
+					ENDIF
+				ENDIF
+
+				; Add a bit of randomness to the direction
+				; so the projectiles aren't always heading
+				; straight towards the player.
+				GETRANDOM 99
+				LET A = RND
+				DIVIDE A BY 33			; A = 0,1,2
+				IF A = 2
+					IF DIRECTION = 0
+						DIRECTION = 15
+					ELSE
+						SUBTRACT 1 FROM DIRECTION
+					ENDIF
+				ENDIF
+				IF A = 1
+					IF DIRECTION = 16
+						LET DIRECTION = 1
+					ELSE
+						ADD 1 TO DIRECTION
+					ENDIF
+				ENDIF
+
+			ENDSPRITE
+		ENDIF
+	ENDIF
+
+; Wasp nest type spawners can be
+; destroyed by player missiles.
+
+	IF IMAGE <> 7
+		LET K = 0
+		IF COLLISION 1
+			LET K = 1
+			OTHER
+				IF IMAGE = 2
+					LET K = 0
+				ENDIF
+				REMOVE
+				SUBTRACT 1 FROM S
+			ENDSPRITE
+		ENDIF
+		
+		IF K <> 0
+			LET DIRECTION = 255			; Used as flag to indicate exploding
+			LET SETTINGA = 6			; Explode for 6 frames
+			LET IMAGE = 16				; Set image to explosion
+			LET FRAME = 0				; Make sure start at beginning of animation
+			LET TYPE = 2				; Change to type 2 for explosion animation
+			LET I = X					; Trigger explosion of surrounding sprites
+			LET J = Y					; by setting I & J explosion position
+			SCORE 500
+			LET H = 1					; Flag update of score/bonus on HUD
+			EXIT
+		ENDIF
+	ENDIF
+
+    EXIT
+ENDIF
+
+; Stationary spawner fires balls out
+IF DIRECTION = 99
+	IF S < 9
+		LET A = X
+		IF V < A								; if player is to the left
+			SUBTRACT V FROM A
+			IF A > 32							; far away enough to spawn
+				LET A = RND
+				DIVIDE A BY 8
+				IF A = 0
+					SUBTRACT 8 FROM X
+					SPAWN 4 7
+					ADD 8 TO X
+					SPAWNED
+						LET DIRECTION = 12
+					ENDSPRITE
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+
+    EXIT
+ENDIF
+
+; Side to side alien spawner
+
+IF DIRECTION = LEFT
+    IF CANGOLEFT
+        SPRITELEFT
+    ELSE
+        DIRECTION = RIGHT
+    ENDIF
+ENDIF
+
+IF DIRECTION = RIGHT
+    IF CANGORIGHT
+        SPRITERIGHT
+    ELSE
+        DIRECTION = LEFT
+    ENDIF
+ENDIF
+
+IF DIRECTION = UP
+    IF CANGOUP
+        SPRITEUP
+    ELSE
+        DIRECTION = DOWN
+    ENDIF
+ENDIF
+
+IF DIRECTION = DOWN
+    IF CANGODOWN
+        SPRITEDOWN
+    ELSE
+        DIRECTION = UP
+    ENDIF
+ENDIF
+
+; If there are less than 8 sprites on screen
+; then maybe spawn an alien
+IF S >= 8
+	EXIT
+ENDIF
+
+IF RND >= 15
+	EXIT
+ENDIF
+
+IF SETTINGB = 0
+	IF W > 63
+		IF W < 144
+			SPAWN 2 4
+			SPAWNED
+				IF Y > 170
+					LET DIRECTION = UP
+				ELSE
+					LET DIRECTION = DOWN
+				ENDIF
+				LET SETTINGB = 0
+				LET SETTINGA = 10
+			ENDSPRITE
+		ENDIF
+	ENDIF
+ELSE
+	IF V > 63
+		IF V < 200
+			SPAWN 2 4
+			SPAWNED
+				IF X < 8
+					LET DIRECTION = RIGHT
+				ELSE
+					LET DIRECTION = LEFT
+				ENDIF
+				LET SETTINGB = 1
+				LET SETTINGA = 10
+			ENDSPRITE
+		ENDIF
+	ENDIF
+ENDIF

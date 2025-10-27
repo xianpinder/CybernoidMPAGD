@@ -1,0 +1,283 @@
+
+EVENT PLAYER
+
+; Player is exploding
+IF DIRECTION = 255
+	IF SETTINGA = 0							; when explosion ends lose a life
+		IF LIVES = 1						; if on last life then
+			KILL							; kill the player and trigger game over
+		ELSE								; else more than one life left so..
+			SUBTRACT 1 FROM LIVES			; reduce number of lives by one
+			COLOUR 70						; set text colour to bright yellow
+			AT 2 3
+			DISPLAY DOUBLEDIGITS LIVES		; display the new lives count
+
+			LET X = M						; set X back to entrance point
+			LET Y = N						; set Y back to entrance point
+			IF X < 120						; check which side of the screen the player is on
+				LET DIRECTION = RIGHT		; left side of screen so face right
+				LET IMAGE = 0
+				LET FRAME = 0
+			ELSE
+				LET DIRECTION = LEFT		; right side of screen so face left
+				LET IMAGE = 1
+				LET FRAME = 0
+			ENDIF
+			LET G = 60						; invulnerable for 60 turns
+		ENDIF
+	ELSE									; doing the explosion animation
+		SUBTRACT 1 FROM SETTINGA			; subtract one from the explosion countdown
+		ANIMATE MEDIUM						; update the explosion animation
+	ENDIF
+	EXIT
+ENDIF
+
+; If G > 0 then player has temporary invulnerability
+; until G counts town to zero
+IF G > 0
+	SUBTRACT 1 FROM G
+	ANIMATE
+	
+	IF G = 0
+		LET FRAME = 0
+	ENDIF
+	
+	; If player has been hit ignore it because
+	; of temporary invulnerability
+	IF DIRECTION = 254
+		IF IMAGE = 0
+			LET DIRECTION = RIGHT
+		ELSE
+			LET DIRECTION = LEFT
+		ENDIF
+	ENDIF
+ENDIF
+
+; Player has been hit, start the explosion
+IF DIRECTION = 254
+	LET C = 11			
+	SUBTRACT S FROM C						; C = 11 - Number of sprites on screen
+		
+	IF C > 0								; if there are some sprites available
+		IF C > 4
+			LET C = 4						; use at max 4 sprites for explosion
+		ENDIF
+
+		REPEAT C
+			MULTIPLY RND BY 75
+			LET A = RND
+			DIVIDE A BY 16
+			SUBTRACT 8 FROM A   			; A = -8 TO +7
+			MULTIPLY RND BY 75
+			LET B = RND
+			DIVIDE B BY 16
+			SUBTRACT 8 FROM B   			; B = -8 TO +7
+			ADD A TO X
+			ADD B TO Y
+			SPAWN 2 16
+			UNDOSPRITEMOVE
+			SPAWNED
+				LET DIRECTION = 255
+				LET FRAME = 0
+				LET SETTINGA = 6
+			ENDSPRITE
+		ENDREPEAT
+	ENDIF
+
+	LET DIRECTION = 255
+	LET SETTINGA = 6
+	LET IMAGE = 16
+	LET FRAME = 0
+	EXIT
+ENDIF
+
+IF KEY UP
+    IF Y <= TOPEDGE
+        IF E <> 1     						; Can't go up if we entered the screen coming down
+            SCREENUP
+            E = 3
+            LET Y = BOTTOMEDGE
+			SUBTRACT 18 FROM Y
+			LET M = X
+			LET N = Y
+			LET U = DIRECTION
+			LET V = X
+			LET W = Y
+			EXIT
+        ENDIF
+    ELSE
+        IF CANGOUP
+            SPRITEUP
+        ENDIF
+    ENDIF
+	LET U = UP
+ELSE
+    IF Y >= BOTTOMEDGE
+        IF E <> 3							; Can't go down if entered the screen coming up
+            SCREENDOWN
+            E = 1
+            LET Y = TOPEDGE
+			LET M = X
+			LET N = Y
+			LET U = DIRECTION
+			LET V = X
+			LET W = Y
+			EXIT
+        ENDIF
+    ELSE
+        IF CANGODOWN
+            SPRITEDOWN
+        ENDIF
+    ENDIF
+	LET U = DOWN
+ENDIF
+
+IF KEY LEFT
+    LET DIRECTION = LEFT
+    LET IMAGE = 1
+    IF X <= LEFTEDGE
+        IF E <> 4
+            SCREENLEFT
+            E = 2
+            LET X = RIGHTEDGE
+			LET M = X
+			LET N = Y
+			LET U = DIRECTION
+			LET V = X
+			LET W = Y
+			EXIT
+        ENDIF
+    ELSE
+        IF CANGOLEFT
+            SPRITELEFT
+        ENDIF
+    ENDIF
+ENDIF
+
+IF KEY RIGHT
+    LET DIRECTION = RIGHT
+    LET IMAGE = 0
+    IF X >= RIGHTEDGE
+        IF E <> 2
+            SCREENRIGHT
+            E = 4
+            LET X = LEFTEDGE
+			LET M = X
+			LET N = Y
+			LET U = DIRECTION
+			LET V = X
+			LET W = Y
+			EXIT
+        ENDIF
+    ELSE
+        IF CANGORIGHT
+            SPRITERIGHT
+        ENDIF
+    ENDIF
+ENDIF
+
+IF KEY FIRE
+	ADD 1 TO F
+    IF F = 1
+		IF S < 12
+			IF DIRECTION = LEFT
+				IF X > 8
+					SUBTRACT 8 FROM X
+					SPAWN 1 2
+					ADD 8 TO X
+					SPAWNED
+						LET DIRECTION = 12
+					ENDSPRITE
+				ENDIF
+			ELSE
+				ADD 8 TO X
+				SPAWN 1 2
+				SUBTRACT 8 FROM X
+				SPAWNED
+					LET DIRECTION = 4
+				ENDSPRITE
+			ENDIF
+		ENDIF
+    ENDIF
+
+    IF F > 10
+		LET F = 1
+		IF S < 11
+			IF DIRECTION = LEFT
+				IF X > 8
+					SUBTRACT 8 FROM X
+					SPAWN 1 18
+					ADD 8 TO X
+					SPAWNED
+						LET SETTINGA = 4
+						IF U = UP
+							LET DIRECTION = 13
+						ELSE
+							LET DIRECTION = 11
+						ENDIF
+					ENDSPRITE
+				ENDIF
+			ELSE
+				ADD 8 TO X
+				SPAWN 1 19
+				SUBTRACT 8 FROM X
+				SPAWNED
+					LET SETTINGA = 4
+					IF U = UP
+						LET DIRECTION = 3
+					ELSE
+						LET DIRECTION = 5
+					ENDIF
+				ENDSPRITE
+			ENDIF
+		ENDIF
+    ENDIF
+ELSE
+    LET F = 0
+ENDIF
+
+IF COLLISION 5
+	LET DIRECTION = 254
+	EXIT
+ENDIF
+
+LET C = 0
+
+;IF COLLISION 3
+;	LET C = 1
+;	OTHER
+;		IF IMAGE = 3
+;			LET C = 0
+;		ENDIF
+;	ENDSPRITE
+;ENDIF
+
+IF COLLISION 8
+	LET C = 1
+	OTHER
+		IF IMAGE = 21
+			LET C = 0
+		ELSE
+			IF IMAGE = 24
+				LET C = 0
+			ENDIF
+		ENDIF
+	ENDSPRITE
+ENDIF
+
+IF C = 1
+	UNDOSPRITEMOVE
+ENDIF
+
+
+;IF DEADLY
+;    KILL
+;ENDIF
+
+; Save the players DIRECTION, X & Y to global variables
+; so that other sprites can access them
+LET U = DIRECTION
+LET V = X
+LET W = Y
+
+;GETBLOCKS

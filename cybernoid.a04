@@ -1,0 +1,93 @@
+
+EVENT SPRITETYPE4
+
+; Non-Player Projectile
+
+LET K = 0
+
+IF IMAGE = 13		; Volcanic erruption
+    ;TRAIL
+    IF SETTINGA = 0
+		IF DIRECTION < 8
+			ADD 1 TO DIRECTION
+        ELSE
+            IF DIRECTION > 8
+                SUBTRACT 1 FROM DIRECTION
+            ENDIF
+        ENDIF
+		LET SETTINGA = 2
+    ELSE
+		SUBTRACT 1 FROM SETTINGA
+    ENDIF
+ELSE
+    ANIMATE MEDIUM
+ENDIF
+
+LET C = DIRECTION
+IF C = 16
+	LET C = 0
+ENDIF
+
+RESTORE
+ADD 1 TO C
+REPEAT C
+	READ A
+	READ B
+ENDREPEAT
+
+REPEAT 2					; fixed at two but could change to variable speed
+	ADD A TO X
+	ADD B TO Y
+ENDREPEAT
+
+IF Y <= TOPEDGE
+    LET K = 1
+ENDIF
+
+IF Y >= BOTTOMEDGE
+    LET K = 1
+ENDIF
+
+IF X < 3
+    LET K = 1
+ENDIF
+
+IF X > 252
+    LET K = 1
+ENDIF
+
+IF K = 0
+    LET A = X
+    LET B = Y
+    ADD 8 TO A
+    ADD 8 TO B
+    GETBLOCK A B
+    IF BLOCK = WALLBLOCK
+        LET K = 1
+    ENDIF
+ENDIF
+
+IF K = 1
+    REMOVE
+    SUBTRACT 1 FROM S
+	EXIT
+ENDIF
+
+; Volcanic erruption doesn't hurt player
+IF IMAGE = 13
+	EXIT
+ENDIF
+
+IF COLLISION PLAYER
+	OTHER
+		LET DIRECTION = 254				; Flag to player sprite to start explosion
+	ENDSPRITE
+    REMOVE
+    SUBTRACT 1 FROM S
+ENDIF
+
+DATA 0,254,1,254,2,254,2,255
+DATA 2,0,2,1,2,2,1,2
+DATA 0,2,255,2,254,2,254,1
+DATA 254,0,254,255,254,254,255,254
+

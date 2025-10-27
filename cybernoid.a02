@@ -1,0 +1,322 @@
+
+EVENT SPRITETYPE2
+
+; Zig Zag Alien and proximity rocket type
+
+; If DIRECTION equals 255 then the sprite is exploding
+; SETTINGA contains the number of frames to animate
+; the explosion for. When SETTINGA reaches zero remove the sprite.
+IF DIRECTION = 255
+	IF SETTINGA = 0
+		REMOVE
+		SUBTRACT 1 FROM S
+	ELSE
+		ANIMATE MEDIUM
+		SUBTRACT 1 FROM SETTINGA
+	ENDIF
+	EXIT
+ENDIF
+
+; If direction = 99 then this is a proximity rocket
+; that will launch when the player is above/below it.
+IF DIRECTION = 99
+	IF V = X
+		LET DIRECTION = UP
+		LET SETTINGB = 2
+	ENDIF
+ENDIF
+
+LET K = 0		; set to 1 to explode alien
+
+; Check if sprite has been hit by player bullet/missile
+IF COLLISION 1
+	IF IMAGE = 6			; is this a rocket?
+		LET C = 1			; then only damaged by missile
+	ELSE
+		LET C = 0			; aliens are damaged by bullets
+	ENDIF
+
+	LET A = X
+	LET B = Y
+	SUBTRACT 7 FROM A		; A = X - 7
+	SUBTRACT 8 FROM B		; B = Y - 7
+
+	LET K = 1   ; Assume killed unless proven otherwise
+	OTHER
+		IF SETTINGB <> C
+			LET K = 0
+		ELSE
+			IF X < A
+				SUBTRACT X FROM A
+				IF A > 1
+					LET K = 0
+				ENDIF
+			ENDIF
+			IF Y < B
+				LET K = 0
+			ENDIF
+			IF K = 1
+				LET DIRECTION = 255			; flag the bullet/missile to be removed
+			ENDIF
+		ENDIF
+	ENDSPRITE
+
+	IF K = 1
+		IF IMAGE = 6
+			SCORE 250
+		ELSE
+			SCORE 25
+		ENDIF
+	
+		LET H = 1					; Set flag to update score display
+		LET DIRECTION = 255			; Used as flag to indicate exploding
+		LET SETTINGA = 6			; Explode for 6 frames
+		LET IMAGE = 16				; Set image to explosion
+		LET FRAME = 0				; Make sure start at beginning of animation
+		EXIT
+	ENDIF
+ENDIF
+
+IF DIRECTION = 99
+	EXIT
+ENDIF
+
+ANIMATE SLOW
+
+
+; Move the alien in specified direction
+; explode if it hits a wall
+
+IF IMAGE = 6
+	LET C = 2
+ELSE
+	LET C = 1
+ENDIF
+
+REPEAT C
+	IF DIRECTION = UP
+		IF Y < 34
+			LET K = 1
+		ELSE
+			IF CANGOUP
+				SPRITEUP
+			ELSE
+				LET K = 1
+			ENDIF
+		ENDIF
+	ENDIF
+
+	IF DIRECTION = DOWN
+		IF Y > 173
+			LET K = 1
+		ELSE
+			IF CANGODOWN
+				SPRITEDOWN
+			ELSE
+				LET K = 1
+			ENDIF
+		ENDIF
+	ENDIF
+
+	IF DIRECTION = RIGHT
+		IF X > 237
+			LET K = 1
+		ELSE
+			IF CANGORIGHT
+				SPRITERIGHT
+			ELSE
+				LET K = 1
+			ENDIF
+		ENDIF
+	ENDIF
+
+	IF DIRECTION = LEFT
+		IF X < 3
+			LET K = 1
+		ELSE
+			IF CANGOLEFT
+				SPRITELEFT
+			ELSE
+				LET K = 1
+			ENDIF
+		ENDIF
+	ENDIF
+ENDREPEAT
+
+; Make the alien zig-zag
+; either left-right or up-down depending on SETTINGB
+
+IF SETTINGB = 0
+	IF SETTINGA < 128
+		IF CANGORIGHT
+			SPRITERIGHT
+		ELSE
+			LET K = 1
+		ENDIF
+		SUBTRACT 1 FROM SETTINGA
+		IF SETTINGA = 0
+			LET SETTINGA = 246
+		ENDIF
+	ELSE
+		IF CANGOLEFT
+			SPRITELEFT
+		ELSE
+			LET K = 1
+		ENDIF
+		ADD 1 TO SETTINGA
+		IF SETTINGA = 0
+			LET SETTINGA = 10
+		ENDIF
+	ENDIF
+ENDIF
+
+IF SETTINGB = 1
+	IF SETTINGA < 128
+		IF CANGOUP
+			SPRITEUP
+		ELSE
+			LET K = 1
+		ENDIF
+		SUBTRACT 1 FROM SETTINGA
+		IF SETTINGA = 0
+			LET SETTINGA = 246
+		ENDIF
+	ELSE
+		IF CANGODOWN
+			SPRITEDOWN
+		ELSE
+			LET K = 1
+		ENDIF
+		ADD 1 TO SETTINGA
+		IF SETTINGA = 0
+			LET SETTINGA = 10
+		ENDIF
+	ENDIF
+ENDIF
+
+LET A = 1								; Flag to say launch a projectile
+
+IF K = 1
+	LET A = 0
+ENDIF
+
+IF IMAGE = 6							; Rocket's don't launch projectiles
+	LET A = 0
+ELSE
+	; If there are less than 9 sprites on screen then
+	; consider launching a projectile towards the player
+	IF S >= 9
+		LET A = 0
+	ELSE
+		MULTIPLY RND BY 75				; RND = pseudo random number 0 - 255
+		IF RND >= 13					; 5% chance of launching a projectile
+			LET A = 0
+		ENDIF
+	ENDIF
+ENDIF
+
+
+IF A = 1
+	SPAWN 4 7					; spawn sprite type 4 image 7 (red ball)
+	SPAWNED
+		LET DIRECTION = 14
+
+		LET C = 0				; C keeps track of which quadrant target is in
+
+		; A = ABS(PlayerX - SpriteX) (deltaX)
+		IF V >= X
+			LET A = V
+			SUBTRACT X FROM A
+		ELSE
+			LET A = X
+			SUBTRACT V FROM A
+			LET C = 2
+		ENDIF
+		
+		IF W <= Y
+			LET B = Y
+			SUBTRACT W FROM B
+		ELSE
+			LET B = W
+			SUBTRACT Y FROM B
+			ADD 1 TO C
+		ENDIF
+		
+		DIVIDE A BY 8
+		DIVIDE B BY 8
+		IF A = 0
+			LET DIRECTION = 0 ; North
+		ELSE
+			IF B = 0
+				LET DIRECTION = 4 ; East
+			ELSE
+				IF A = B
+					LET DIRECTION = 2 ; North-East
+				ELSE
+					IF A < B
+						LET DIRECTION = 1 ; NNE
+					ELSE
+						LET DIRECTION = 3 ; ENE
+					ENDIF
+				ENDIF
+			ENDIF
+		ENDIF
+		
+		LET A = DIRECTION
+		IF C = 2
+			IF DIRECTION <> 0
+				LET DIRECTION = 16
+				SUBTRACT A FROM DIRECTION
+			ENDIF
+		ELSE
+			IF C = 1
+				LET DIRECTION = 8
+				SUBTRACT A FROM DIRECTION
+			ELSE
+				IF C = 3
+					ADD 8 TO DIRECTION
+				ENDIF
+			ENDIF
+		ENDIF
+
+		; Add a bit of randomness to the direction
+		; so the projectiles aren't always heading
+		; straight towards the player.
+		GETRANDOM 99
+		LET A = RND
+		DIVIDE A BY 33			; A = 0,1,2
+		IF A = 2
+			IF DIRECTION = 0
+				DIRECTION = 15
+			ELSE
+				SUBTRACT 1 FROM DIRECTION
+			ENDIF
+		ENDIF
+		IF A = 1
+			IF DIRECTION = 16
+				LET DIRECTION = 1
+			ELSE
+				ADD 1 TO DIRECTION
+			ENDIF
+		ENDIF
+
+	ENDSPRITE
+ENDIF
+
+; If alien collides with player then kill the player
+IF COLLISION PLAYER
+	OTHER
+		LET DIRECTION = 254				; Flag to player sprite to start explosion
+	ENDSPRITE
+    LET K = 1							; Alien explodes too
+ENDIF
+
+
+; If alien has been killed then explode it
+IF K = 1
+	LET DIRECTION = 255			; Used as flag to indicate exploding
+	LET SETTINGA = 6			; Explode for 6 frames
+	LET IMAGE = 16				; Set image to explosion
+	LET FRAME = 0				; Make sure start at beginning of animation
+ENDIF
+

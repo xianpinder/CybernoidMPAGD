@@ -1,0 +1,122 @@
+
+EVENT INITSPRITE
+
+; Player sprite is initialised when first starting
+; and respawning after death but not when changing
+; levels or flipping screens. For consistancy we
+; start with S = 1 and don't increase it for the player
+IF TYPE <> 0
+	ADD 1 TO S	; A new sprite has been created
+ENDIF
+
+; Player sprite type
+IF TYPE = 0
+    IF IMAGE = 0
+        DIRECTION = RIGHT
+    ELSE
+        DIRECTION = LEFT
+    ENDIF
+	
+	LET U = X
+	LET V = Y
+	LET M = X
+	LET N = Y
+
+    EXIT
+ENDIF
+
+; Player bullet/missile type
+IF TYPE = 1
+	IF IMAGE = 2
+		LET SETTINGB = 0		; it's a bullet
+	ELSE
+		LET SETTINGB = 1		; it's a missile
+	ENDIF
+
+	EXIT
+ENDIF
+
+IF TYPE = 2
+	IF IMAGE = 6
+		LET DIRECTION = 99
+	ENDIF
+
+	EXIT
+ENDIF
+
+; Sprite type 3 is a projectile/alien spawner
+IF TYPE = 3
+    IF IMAGE = 5
+		LET DIRECTION = 99
+		EXIT
+    ENDIF
+
+    IF IMAGE = 11
+		LET DIRECTION = 98
+		EXIT
+    ENDIF
+
+    IF IMAGE = 14
+		LET DIRECTION = 97
+		LET P = 0
+		EXIT
+    ENDIF
+
+    IF IMAGE = 15
+		LET DIRECTION = 98
+		LET FRAME = 5
+		EXIT
+    ENDIF
+
+    IF IMAGE = 17
+		LET DIRECTION = 98
+		EXIT
+    ENDIF
+
+    IF IMAGE = 26
+		LET DIRECTION = 98
+		EXIT
+	ENDIF
+
+    LET DIRECTION = RIGHT
+    LET SETTINGB = 0
+
+    IF X < 8
+        LET DIRECTION = UP
+        LET SETTINGB = 1
+    ENDIF
+    IF X > 231
+        LET DIRECTION = UP
+        LET SETTINGB = 1
+    ENDIF
+    EXIT
+ENDIF
+
+IF TYPE = 5
+    LET DIRECTION = DOWN
+    IF SCREEN = 6
+		IF X < 144
+			LET SETTINGA = 24
+		ELSE
+			LET SETTINGA = 40
+		ENDIF
+		LET SETTINGB = 40
+		EXIT
+    ENDIF
+
+	IF SCREEN = 9
+		IF X < 144
+			LET SETTINGA = 40
+		ELSE
+			LET SETTINGA = 24
+		ENDIF
+		LET SETTINGB = 40
+		EXIT
+	ENDIF
+
+	LET SETTINGA = 57
+	LET SETTINGB = 57
+
+    EXIT
+ENDIF
+

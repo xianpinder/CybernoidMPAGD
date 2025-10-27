@@ -1,0 +1,7 @@
+
+EVENT RESTARTSCREEN
+
+LET S = 1		; Start with just player sprite
+
+LET I = 255		; X position of spawner explosion
+LET J = 255		; Y position of spwaner explosion
